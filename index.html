@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d1b4b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Salibuddy">
+    <title>Salibuddy</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1b4b'/%3E%3Cpath d='M18 35h28M22 27v16M42 27v16M14 30v10M50 30v10' stroke='%23ff6b2b' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="app-header">
+        <div>
+          <p class="app-kicker">Salibuddy</p>
+          <h1 id="view-title">Päänäkymä</h1>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <section class="tab-panel is-active" id="tab-today" data-title="Päänäkymä" aria-labelledby="nav-today">
+          <article class="hero-card" id="today-main-hero">
+            <div class="card-icon">
+              <i data-app-icon="calendar"></i>
+            </div>
+            <div class="hero-copy">
+              <p class="eyebrow">Tänään</p>
+              <div class="workout-title-row">
+                <h2 id="today-workout-title">Yläkroppa-päivä</h2>
+                <button class="small-icon-button" id="edit-workout-title-button" type="button" aria-label="Muokkaa treenin nimeä">
+                  <i data-app-icon="edit"></i>
+                </button>
+              </div>
+              <p id="today-workout-date">Päivän treeni</p>
+              <form class="title-edit-form" id="workout-title-form" hidden novalidate>
+                <label class="form-field" for="workout-title-input">
+                  <span>Treenin nimi</span>
+                  <input id="workout-title-input" type="text" autocomplete="off" required>
+                </label>
+                <p class="form-error" id="workout-title-error" role="alert" aria-live="polite"></p>
+                <div class="compact-actions">
+                  <button class="outline-button" id="cancel-workout-title-edit-button" type="button">Peruuta</button>
+                  <button class="primary-button" type="submit">
+                    <i data-app-icon="complete"></i>
+                    Tallenna
+                  </button>
+                </div>
+              </form>
+            </div>
+            <div class="progress-pill">
+              <strong id="today-progress-count">0 / 0</strong>
+              <span>sarjaa</span>
+            </div>
+          </article>
+
+          <form class="exercise-form" id="exercise-form" novalidate>
+            <div class="form-heading">
+              <div>
+                <h2>Lisää liike</h2>
+                <p>Syötä liikkeen perustiedot päivän treeniin.</p>
+              </div>
+              <i data-app-icon="exercise"></i>
+            </div>
+
+            <label class="form-field" for="exercise-name">
+              <span>Liikkeen nimi</span>
+              <input id="exercise-name" name="name" type="text" autocomplete="off" placeholder="Esim. Penkkipunnerrus" required>
+            </label>
+
+            <div class="form-grid">
+              <label class="form-field" for="exercise-sets">
+                <span>Sarjat</span>
+                <input id="exercise-sets" name="sets" type="number" inputmode="numeric" min="1" step="1" value="3" required>
+              </label>
+
+              <label class="form-field" for="exercise-reps">
+                <span>Toistot</span>
+                <input id="exercise-reps" name="reps" type="number" inputmode="numeric" min="1" step="1" value="8" required>
+              </label>
+
+              <label class="form-field" for="exercise-weight">
+                <span>Paino (kg)</span>
+                <input id="exercise-weight" name="weight" type="number" inputmode="decimal" min="0" step="0.5" value="0" required>
+              </label>
+            </div>
+
+            <p class="form-error" id="exercise-form-error" role="alert" aria-live="polite"></p>
+
+            <button class="primary-button" type="submit">
+              <i data-app-icon="add"></i>
+              Lisää liike
+            </button>
+          </form>
+
+          <section class="content-section" id="today-main-exercises" aria-labelledby="today-heading">
+            <div class="section-heading">
+              <h2 id="today-heading">Liikkeet</h2>
+              <span id="today-exercise-count">Ei vielä liikkeitä</span>
+            </div>
+            <div class="progress-track" aria-label="Treenin eteneminen">
+              <span id="today-progress-bar" style="width: 0%"></span>
+            </div>
+            <div class="empty-state" id="today-empty-state">
+              <i data-exercise-icon="default"></i>
+              <h3>Aloita lisäämällä liike</h3>
+              <p>Lisää ensimmäinen liike yllä olevalla lomakkeella.</p>
+            </div>
+            <div class="exercise-list" id="exercise-list"></div>
+          </section>
+
+          <section class="finish-workout-panel" id="today-finish-panel" aria-labelledby="finish-workout-heading">
+            <div>
+              <h2 id="finish-workout-heading">Treeni valmis?</h2>
+              <p>Tallenna nykyinen treeni historiaan ja aloita uusi tyhjä treeni.</p>
+            </div>
+            <p class="workout-feedback" id="workout-feedback" role="status" aria-live="polite"></p>
+            <button class="finish-button" id="finish-workout-button" type="button">
+              <i data-app-icon="complete"></i>
+              Päätä treeni
+            </button>
+          </section>
+
+          <section class="today-detail-view" id="current-exercise-edit-view" hidden aria-labelledby="current-exercise-edit-heading">
+            <button class="back-button" id="current-exercise-edit-back-button" type="button">
+              <i data-app-icon="back"></i>
+              Takaisin
+            </button>
+
+            <form class="current-exercise-edit-form" id="current-exercise-edit-form" novalidate>
+              <div class="detail-header">
+                <span class="card-icon"><i data-exercise-icon="default"></i></span>
+                <div>
+                  <p class="eyebrow">Muokkaa liikettä</p>
+                  <h2 id="current-exercise-edit-heading">Liike</h2>
+                </div>
+              </div>
+
+              <label class="form-field" for="current-exercise-edit-name">
+                <span>Liikkeen nimi</span>
+                <input id="current-exercise-edit-name" type="text" autocomplete="off" required>
+              </label>
+
+              <section class="current-set-editor" aria-labelledby="current-set-editor-heading">
+                <div class="section-heading">
+                  <h3 id="current-set-editor-heading">Sarjat</h3>
+                  <button class="outline-button" id="add-current-set-button" type="button">
+                    <i data-app-icon="add"></i>
+                    Lisää sarja
+                  </button>
+                </div>
+                <div class="current-set-edit-list" id="current-set-edit-list"></div>
+              </section>
+
+              <p class="template-feedback" id="current-exercise-edit-feedback" role="alert" aria-live="polite"></p>
+
+              <div class="detail-actions">
+                <button class="outline-button" id="cancel-current-exercise-edit-button" type="button">Peruuta</button>
+                <button class="primary-button" type="submit">
+                  <i data-app-icon="complete"></i>
+                  Tallenna muutokset
+                </button>
+              </div>
+
+              <div class="danger-zone">
+                <button class="danger-button" id="delete-current-exercise-button" type="button">
+                  <i data-app-icon="delete"></i>
+                  Poista liike
+                </button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <section class="tab-panel" id="tab-templates" data-title="Treenipohjat" aria-labelledby="nav-templates">
+          <section class="content-section template-list-view" id="template-list-view" aria-labelledby="templates-heading">
+            <div class="section-heading">
+              <h2 id="templates-heading">Treenipohjat</h2>
+              <span id="template-count">0 pohjaa</span>
+            </div>
+            <div class="empty-state is-compact" id="template-empty-state">
+              <i data-app-icon="sets"></i>
+              <h3>Ei tallennettuja pohjia</h3>
+              <p>Luo ensimmäinen treenipohja toistuvia treenejä varten.</p>
+            </div>
+            <div class="template-list" id="template-list"></div>
+            <button class="outline-button" id="create-template-button" type="button">
+              <i data-app-icon="add"></i>
+              Luo uusi treenipohja
+            </button>
+          </section>
+
+          <section class="template-detail-view" id="template-detail-view" hidden>
+            <header class="detail-header">
+              <button class="back-button" id="template-detail-back-button" type="button" aria-label="Takaisin treenipohjiin">
+                <i data-app-icon="back"></i>
+              </button>
+              <div>
+                <p class="app-kicker">Treenipohja</p>
+                <h2 id="template-detail-title">Treenipohja</h2>
+              </div>
+            </header>
+
+            <article class="template-detail-summary">
+              <div>
+                <p>Liikkeet</p>
+                <strong id="template-detail-exercise-count">0</strong>
+              </div>
+              <div>
+                <p>Arvioitu kesto</p>
+                <strong id="template-detail-duration">0 min</strong>
+              </div>
+            </article>
+
+            <section class="template-detail-exercises" aria-labelledby="template-detail-exercises-heading">
+              <h3 id="template-detail-exercises-heading">Liikkeet</h3>
+              <div class="template-exercise-list" id="template-detail-list"></div>
+            </section>
+
+            <p class="template-feedback" id="template-detail-feedback" role="status" aria-live="polite"></p>
+
+            <div class="template-actions">
+              <button class="primary-button" id="select-template-button" type="button">
+                <i data-app-icon="complete"></i>
+                Valitse päivän treeniksi
+              </button>
+              <button class="outline-button" id="edit-template-button" type="button">
+                <i data-app-icon="edit"></i>
+                Muokkaa pohjaa
+              </button>
+              <button class="danger-button" id="delete-template-button" type="button">
+                <i data-app-icon="delete"></i>
+                Poista pohja
+              </button>
+            </div>
+          </section>
+
+          <section class="template-edit-view" id="template-edit-view" hidden>
+            <header class="detail-header">
+              <button class="back-button" id="template-edit-back-button" type="button" aria-label="Takaisin treenipohjaan">
+                <i data-app-icon="back"></i>
+              </button>
+              <div>
+                <p class="app-kicker">Muokkaa pohjaa</p>
+                <h2 id="template-edit-heading">Treenipohja</h2>
+              </div>
+            </header>
+
+            <form class="template-form" id="template-edit-form" novalidate>
+              <label class="form-field" for="template-edit-name">
+                <span>Treenipohjan nimi</span>
+                <input id="template-edit-name" name="templateName" type="text" autocomplete="off" required>
+              </label>
+
+              <section class="template-exercise-form" aria-labelledby="template-edit-add-heading">
+                <div class="form-heading">
+                  <div>
+                    <h3 id="template-edit-add-heading">Lisää liike pohjaan</h3>
+                    <p>Uusi liike lisätään muokattavaan pohjaan.</p>
+                  </div>
+                  <i data-app-icon="exercise"></i>
+                </div>
+
+                <label class="form-field" for="template-edit-exercise-name">
+                  <span>Liikkeen nimi</span>
+                  <input id="template-edit-exercise-name" name="exerciseName" type="text" autocomplete="off" placeholder="Esim. Kyykky">
+                </label>
+
+                <div class="form-grid">
+                  <label class="form-field" for="template-edit-exercise-sets">
+                    <span>Sarjat</span>
+                    <input id="template-edit-exercise-sets" name="sets" type="number" inputmode="numeric" min="1" step="1" value="3">
+                  </label>
+
+                  <label class="form-field" for="template-edit-exercise-reps">
+                    <span>Toistot</span>
+                    <input id="template-edit-exercise-reps" name="reps" type="number" inputmode="numeric" min="1" step="1" value="8">
+                  </label>
+
+                  <label class="form-field" for="template-edit-exercise-weight">
+                    <span>Paino (kg)</span>
+                    <input id="template-edit-exercise-weight" name="weight" type="number" inputmode="decimal" min="0" step="0.5" value="0">
+                  </label>
+                </div>
+
+                <p class="form-error" id="template-edit-exercise-error" role="alert" aria-live="polite"></p>
+
+                <button class="outline-button" id="add-template-edit-exercise-button" type="button">
+                  <i data-app-icon="add"></i>
+                  Lisää liike pohjaan
+                </button>
+              </section>
+
+              <section class="template-draft-section" aria-labelledby="template-edit-draft-heading">
+                <div class="section-heading">
+                  <h3 id="template-edit-draft-heading">Pohjan liikkeet</h3>
+                  <span id="template-edit-draft-count">0 liikettä</span>
+                </div>
+                <div class="empty-state is-compact" id="template-edit-draft-empty">
+                  <i data-app-icon="sets"></i>
+                  <h3>Ei vielä liikkeitä</h3>
+                  <p>Lisää vähintään yksi liike ennen tallennusta.</p>
+                </div>
+                <div class="template-edit-list" id="template-edit-list"></div>
+              </section>
+
+              <p class="template-feedback" id="template-edit-feedback" role="alert" aria-live="polite"></p>
+
+              <button class="primary-button" type="submit">
+                <i data-app-icon="complete"></i>
+                Tallenna muutokset
+              </button>
+            </form>
+          </section>
+
+          <section class="template-create-view" id="template-create-view" hidden>
+            <header class="detail-header">
+              <button class="back-button" id="template-create-back-button" type="button" aria-label="Takaisin treenipohjiin">
+                <i data-app-icon="back"></i>
+              </button>
+              <div>
+                <p class="app-kicker">Uusi pohja</p>
+                <h2>Luo treenipohja</h2>
+              </div>
+            </header>
+
+            <form class="template-form" id="template-form" novalidate>
+              <label class="form-field" for="template-name">
+                <span>Treenipohjan nimi</span>
+                <input id="template-name" name="templateName" type="text" autocomplete="off" placeholder="Esim. Yläkroppa A" required>
+              </label>
+
+              <section class="template-exercise-form" aria-labelledby="template-exercise-form-heading">
+                <div class="form-heading">
+                  <div>
+                    <h3 id="template-exercise-form-heading">Lisää liike pohjaan</h3>
+                    <p>Liikkeet tallentuvat pohjan suunnitelmaksi.</p>
+                  </div>
+                  <i data-app-icon="exercise"></i>
+                </div>
+
+                <label class="form-field" for="template-exercise-name">
+                  <span>Liikkeen nimi</span>
+                  <input id="template-exercise-name" name="exerciseName" type="text" autocomplete="off" placeholder="Esim. Kyykky">
+                </label>
+
+                <div class="form-grid">
+                  <label class="form-field" for="template-exercise-sets">
+                    <span>Sarjat</span>
+                    <input id="template-exercise-sets" name="sets" type="number" inputmode="numeric" min="1" step="1" value="3">
+                  </label>
+
+                  <label class="form-field" for="template-exercise-reps">
+                    <span>Toistot</span>
+                    <input id="template-exercise-reps" name="reps" type="number" inputmode="numeric" min="1" step="1" value="8">
+                  </label>
+
+                  <label class="form-field" for="template-exercise-weight">
+                    <span>Paino (kg)</span>
+                    <input id="template-exercise-weight" name="weight" type="number" inputmode="decimal" min="0" step="0.5" value="0">
+                  </label>
+                </div>
+
+                <p class="form-error" id="template-exercise-error" role="alert" aria-live="polite"></p>
+
+                <button class="outline-button" id="add-template-exercise-button" type="button">
+                  <i data-app-icon="add"></i>
+                  Lisää liike pohjaan
+                </button>
+              </section>
+
+              <section class="template-draft-section" aria-labelledby="template-draft-heading">
+                <div class="section-heading">
+                  <h3 id="template-draft-heading">Pohjan liikkeet</h3>
+                  <span id="template-draft-count">0 liikettä</span>
+                </div>
+                <div class="empty-state is-compact" id="template-draft-empty">
+                  <i data-app-icon="sets"></i>
+                  <h3>Ei vielä liikkeitä</h3>
+                  <p>Lisää vähintään yksi liike ennen tallennusta.</p>
+                </div>
+                <div class="template-draft-list" id="template-draft-list"></div>
+              </section>
+
+              <p class="template-feedback" id="template-form-feedback" role="alert" aria-live="polite"></p>
+
+              <button class="primary-button" type="submit">
+                <i data-app-icon="complete"></i>
+                Tallenna treenipohja
+              </button>
+            </form>
+          </section>
+        </section>
+
+        <section class="tab-panel" id="tab-history" data-title="Historia" aria-labelledby="nav-history">
+          <section class="content-section history-list-view" id="history-list-view" aria-labelledby="history-heading">
+            <div class="section-heading">
+              <h2 id="history-heading">Historia</h2>
+              <span id="history-count">0 treeniä</span>
+            </div>
+            <div class="empty-state" id="history-empty-state">
+              <i data-app-icon="history"></i>
+              <h3>Ei tallennettuja treenejä</h3>
+              <p>Päätä treeni Päänäkymässä, niin se näkyy täällä.</p>
+            </div>
+            <div class="history-list" id="history-list"></div>
+          </section>
+
+          <section class="history-detail-view" id="history-detail-view" hidden>
+            <header class="detail-header">
+              <button class="back-button" id="history-back-button" type="button" aria-label="Takaisin historiaan">
+                <i data-app-icon="back"></i>
+              </button>
+              <div>
+                <p class="app-kicker">Historia</p>
+                <h2 id="history-detail-title">Treeni</h2>
+              </div>
+            </header>
+
+            <article class="history-detail-summary">
+              <div>
+                <p>Päivämäärä</p>
+                <strong id="history-detail-date">-</strong>
+              </div>
+              <div>
+                <p>Tila</p>
+                <strong id="history-detail-status">Tallennettu</strong>
+              </div>
+              <div>
+                <p>Sarjat</p>
+                <strong id="history-detail-sets">0 / 0</strong>
+              </div>
+              <div>
+                <p>Liikkeet</p>
+                <strong id="history-detail-exercises">0</strong>
+              </div>
+            </article>
+
+            <section class="history-detail-exercises" aria-labelledby="history-detail-exercises-heading">
+              <h3 id="history-detail-exercises-heading">Liikkeet</h3>
+              <div class="history-exercise-list" id="history-detail-list"></div>
+            </section>
+
+            <div class="history-danger-zone">
+              <button class="danger-button" id="delete-history-workout-button" type="button">
+                <i data-app-icon="delete"></i>
+                Poista treeni
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <section class="tab-panel" id="tab-progress" data-title="Kehitys" aria-labelledby="nav-progress">
+          <section class="content-section" aria-labelledby="progress-heading">
+            <div class="section-heading">
+              <h2 id="progress-heading">Kehitys</h2>
+              <span id="progress-history-count">0 treeniä</span>
+            </div>
+            <div class="segmented-control" id="progress-period-control" aria-label="Ajanjakso">
+              <button class="is-active" type="button" data-progress-period="7">7 pv</button>
+              <button type="button" data-progress-period="28">4 vk</button>
+              <button type="button" data-progress-period="84">12 vk</button>
+            </div>
+            <article class="stat-card progress-stat-card">
+              <span class="card-icon"><i data-app-icon="history"></i></span>
+              <div>
+                <p id="progress-period-label">Viimeiset 7 pv</p>
+                <strong id="progress-workout-count">0</strong>
+                <span id="progress-workout-caption">treeniä valitulla jaksolla</span>
+              </div>
+            </article>
+            <div class="empty-state is-compact" id="progress-history-empty-state">
+              <i data-app-icon="trend"></i>
+              <h3>Ei tallennettuja treenejä</h3>
+              <p>Päätä treeni Päänäkymästä, niin Kehitys alkaa kerätä dataa.</p>
+            </div>
+            <section class="progress-detail" id="progress-detail" aria-labelledby="progress-chart-heading">
+              <label class="form-field" for="progress-exercise-select">
+                <span>Valitse liike</span>
+                <select id="progress-exercise-select"></select>
+              </label>
+              <article class="stat-card progress-chart-card">
+                <div class="progress-chart-heading">
+                  <div>
+                    <p id="progress-chart-heading">Painojen kehitys</p>
+                    <strong id="progress-latest-weight">0 kg</strong>
+                  </div>
+                  <span id="progress-weight-change">0 kg</span>
+                </div>
+                <div class="progress-chart-wrap" id="progress-chart-wrap" aria-label="Valitun liikkeen painokehitys"></div>
+                <p class="progress-chart-note" id="progress-chart-note"></p>
+              </article>
+            </section>
+            <div class="empty-state is-compact" id="progress-exercise-empty-state">
+              <i data-app-icon="weight"></i>
+              <h3>Ei painokehitysdataa</h3>
+              <p>Merkitse sarjoja tehdyksi ennen treenin tallennusta, niin liikkeet näkyvät täällä.</p>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Päänavigaatio">
+        <button class="nav-item is-active" id="nav-today" type="button" data-tab="tab-today" aria-controls="tab-today" aria-selected="true">
+          <i data-app-icon="today"></i>
+          <span>Päänäkymä</span>
+        </button>
+        <button class="nav-item" id="nav-templates" type="button" data-tab="tab-templates" aria-controls="tab-templates" aria-selected="false">
+          <i data-app-icon="templates"></i>
+          <span>Treenipohjat</span>
+        </button>
+        <button class="nav-item" id="nav-history" type="button" data-tab="tab-history" aria-controls="tab-history" aria-selected="false">
+          <i data-app-icon="history"></i>
+          <span>Historia</span>
+        </button>
+        <button class="nav-item" id="nav-progress" type="button" data-tab="tab-progress" aria-controls="tab-progress" aria-selected="false">
+          <i data-app-icon="progress"></i>
+          <span>Kehitys</span>
+        </button>
+      </nav>
+    </div>
+
+    <script src="js/lucide.min.js"></script>
+    <script src="icons.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

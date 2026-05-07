@@ -1,0 +1,11 @@
+{
+  "name": "Salibuddy",
+  "short_name": "Salibuddy",
+  "description": "Henkilökohtainen treeniseuranta salille.",
+  "lang": "fi",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0d1b4b",
+  "theme_color": "#0d1b4b"
+}
