@@ -114,6 +114,29 @@
   let editingTemplateOriginal = '';
   let selectedProgressPeriodDays = 7;
   let selectedProgressExerciseKey = '';
+  let textEntryFocusTimer = null;
+
+  function isTextEntryElement(element) {
+    return Boolean(
+      element &&
+      element.matches &&
+      element.matches('input, textarea, select')
+    );
+  }
+
+  function updateTextEntryState() {
+    const hasTextEntryFocus = isTextEntryElement(document.activeElement);
+    document.body.classList.toggle('is-text-entry-active', hasTextEntryFocus);
+  }
+
+  function setTextEntryState(isActive) {
+    document.body.classList.toggle('is-text-entry-active', isActive);
+  }
+
+  function scheduleTextEntryStateUpdate() {
+    window.clearTimeout(textEntryFocusTimer);
+    textEntryFocusTimer = window.setTimeout(updateTextEntryState, 80);
+  }
 
   function applyIconMappings() {
     document.querySelectorAll('[data-app-icon]').forEach((icon) => {
@@ -1193,6 +1216,12 @@
         templateDraftList.appendChild(createTemplateExerciseRow(exercise, { interactive: true }));
       });
     }
+
+    applyIconMappings();
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
   }
 
   function renderTemplateEditDraft() {
@@ -2087,6 +2116,20 @@
       activateTab(item.dataset.tab);
     });
   });
+
+  document.addEventListener('focusin', (event) => {
+    if (isTextEntryElement(event.target)) {
+      window.clearTimeout(textEntryFocusTimer);
+      setTextEntryState(true);
+    }
+  });
+
+  document.addEventListener('focusout', scheduleTextEntryStateUpdate);
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleTextEntryStateUpdate);
+    window.visualViewport.addEventListener('scroll', scheduleTextEntryStateUpdate);
+  }
 
   if (exerciseForm) {
     exerciseForm.addEventListener('submit', handleExerciseSubmit);

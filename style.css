@@ -1140,6 +1140,7 @@ button.template-exercise-row:active {
   background: rgba(255, 255, 255, 0.045);
   padding: 8px 10px;
   text-align: left;
+  touch-action: manipulation;
   transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
 }
 
@@ -1368,6 +1369,11 @@ button.template-exercise-row:active {
   background: rgba(8, 20, 54, 0.96);
   box-shadow: 0 -14px 34px rgba(0, 0, 0, 0.28);
   backdrop-filter: blur(14px);
+}
+
+body.is-text-entry-active .bottom-nav {
+  pointer-events: none;
+  transform: translateY(calc(100% + env(safe-area-inset-bottom) + 24px));
 }
 
 .nav-item {
