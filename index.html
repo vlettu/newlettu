@@ -15,10 +15,7 @@
   <body>
     <div class="app" id="app">
       <header class="app-header">
-        <div>
-          <p class="app-kicker">Salibuddy</p>
-          <h1 id="view-title">Päänäkymä</h1>
-        </div>
+        <h1 id="view-title">Päänäkymä</h1>
       </header>
 
       <main class="app-content">
@@ -56,6 +53,43 @@
               <span>sarjaa</span>
             </div>
           </article>
+
+          <section class="template-start-panel" id="today-template-panel" aria-labelledby="today-template-heading">
+            <div class="form-heading">
+              <div>
+                <h2 id="today-template-heading">Aloita pohjasta</h2>
+                <p>Valitse valmis treenipohja päivän treenin pohjaksi.</p>
+              </div>
+              <i data-app-icon="templates"></i>
+            </div>
+
+            <label class="form-field" for="today-template-select">
+              <span>Treenipohja</span>
+              <select id="today-template-select"></select>
+            </label>
+
+            <div class="empty-state is-compact" id="today-template-empty">
+              <i data-app-icon="sets"></i>
+              <h3>Ei tallennettuja pohjia</h3>
+              <p>Luo treenipohja Treenipohjat-välilehdellä tai lisää liikkeet käsin alta.</p>
+            </div>
+
+            <article class="template-start-summary" id="today-template-summary" hidden>
+              <div>
+                <p class="eyebrow">Valittu pohja</p>
+                <h3 id="today-template-summary-title">Treenipohja</h3>
+                <p id="today-template-summary-meta">0 liikettä · 0 min</p>
+              </div>
+              <div class="template-start-exercises" id="today-template-summary-list"></div>
+            </article>
+
+            <p class="workout-feedback" id="today-template-feedback" role="status" aria-live="polite"></p>
+
+            <button class="primary-button" id="start-template-workout-button" type="button">
+              <i data-app-icon="complete"></i>
+              Aloita treeni
+            </button>
+          </section>
 
           <form class="exercise-form" id="exercise-form" novalidate>
             <div class="form-heading">
@@ -106,8 +140,8 @@
             </div>
             <div class="empty-state" id="today-empty-state">
               <i data-exercise-icon="default"></i>
-              <h3>Aloita lisäämällä liike</h3>
-              <p>Lisää ensimmäinen liike yllä olevalla lomakkeella.</p>
+              <h3>Valitse tai rakenna päivän treeni</h3>
+              <p>Aloita valitsemalla treenipohja ylhäältä tai lisää ensimmäinen liike käsin.</p>
             </div>
             <div class="exercise-list" id="exercise-list"></div>
           </section>
@@ -223,10 +257,6 @@
             <p class="template-feedback" id="template-detail-feedback" role="status" aria-live="polite"></p>
 
             <div class="template-actions">
-              <button class="primary-button" id="select-template-button" type="button">
-                <i data-app-icon="complete"></i>
-                Valitse päivän treeniksi
-              </button>
               <button class="outline-button" id="edit-template-button" type="button">
                 <i data-app-icon="edit"></i>
                 Muokkaa pohjaa

@@ -56,6 +56,25 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+button,
+[role="button"],
+.primary-button,
+.outline-button,
+.icon-button,
+.small-icon-button,
+.danger-button,
+.delete-button,
+.finish-button,
+.back-button,
+.nav-item,
+.template-start-summary,
+.template-row,
+.template-exercise-row,
+.history-row,
+.set-row {
+  touch-action: manipulation;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -87,11 +106,10 @@ button {
 .app-header {
   position: relative;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 22px;
+  display: grid;
+  justify-items: center;
+  margin-bottom: 18px;
+  text-align: center;
 }
 
 .app-kicker,
@@ -110,8 +128,7 @@ button {
 }
 
 .app-header h1 {
-  margin-top: 3px;
-  font-size: 2rem;
+  font-size: 1.95rem;
   font-weight: 850;
 }
 
@@ -155,6 +172,7 @@ button {
 }
 
 .hero-card,
+.template-start-panel,
 .template-card,
 .stat-card,
 .content-section,
@@ -171,6 +189,85 @@ button {
   align-items: center;
   gap: 14px;
   padding: 14px;
+}
+
+.template-start-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.template-start-panel[hidden] {
+  display: none;
+}
+
+.template-start-summary {
+  display: grid;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid rgba(255, 107, 43, 0.28);
+  border-radius: 16px;
+  background: rgba(7, 20, 54, 0.36);
+}
+
+.template-start-summary h3,
+.template-start-summary p {
+  margin: 0;
+}
+
+.template-start-summary h3 {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  font-size: 1.08rem;
+  line-height: 1.15;
+}
+
+.template-start-summary > div > p:last-child {
+  margin-top: 5px;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.template-start-exercises {
+  display: grid;
+  gap: 8px;
+}
+
+.template-start-exercise {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.template-start-exercise span,
+.template-start-exercise strong {
+  min-width: 0;
+  font-size: 0.8rem;
+  line-height: 1.18;
+}
+
+.template-start-exercise span {
+  overflow-wrap: anywhere;
+  font-weight: 750;
+}
+
+.template-start-exercise strong {
+  color: var(--color-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.template-start-more {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 750;
 }
 
 .workout-title-row {
@@ -437,6 +534,16 @@ button {
 .primary-button {
   background: linear-gradient(180deg, var(--color-orange), var(--color-orange-strong));
   box-shadow: 0 14px 30px rgba(255, 79, 22, 0.3);
+}
+
+.primary-button:disabled,
+.outline-button:disabled {
+  color: var(--color-muted);
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.68;
 }
 
 .outline-button {
@@ -1410,7 +1517,7 @@ body.is-text-entry-active .bottom-nav {
 .nav-item.is-active::after {
   position: absolute;
   right: 22%;
-  bottom: 4px;
+  top: 2px;
   left: 22%;
   height: 3px;
   border-radius: 999px;

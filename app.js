@@ -11,6 +11,15 @@
   const exerciseFormError = document.getElementById('exercise-form-error');
   const exerciseList = document.getElementById('exercise-list');
   const todayMainHero = document.getElementById('today-main-hero');
+  const todayTemplatePanel = document.getElementById('today-template-panel');
+  const todayTemplateSelect = document.getElementById('today-template-select');
+  const todayTemplateEmpty = document.getElementById('today-template-empty');
+  const todayTemplateSummary = document.getElementById('today-template-summary');
+  const todayTemplateSummaryTitle = document.getElementById('today-template-summary-title');
+  const todayTemplateSummaryMeta = document.getElementById('today-template-summary-meta');
+  const todayTemplateSummaryList = document.getElementById('today-template-summary-list');
+  const todayTemplateFeedback = document.getElementById('today-template-feedback');
+  const startTemplateWorkoutButton = document.getElementById('start-template-workout-button');
   const todayMainExercises = document.getElementById('today-main-exercises');
   const todayFinishPanel = document.getElementById('today-finish-panel');
   const todayEmptyState = document.getElementById('today-empty-state');
@@ -66,7 +75,6 @@
   const templateDetailList = document.getElementById('template-detail-list');
   const templateDetailFeedback = document.getElementById('template-detail-feedback');
   const editTemplateButton = document.getElementById('edit-template-button');
-  const selectTemplateButton = document.getElementById('select-template-button');
   const deleteTemplateButton = document.getElementById('delete-template-button');
   const templateForm = document.getElementById('template-form');
   const templateNameInput = document.getElementById('template-name');
@@ -109,6 +117,7 @@
   let currentExerciseEditDraft = null;
   let selectedHistoryId = null;
   let selectedTemplateId = null;
+  let selectedTodayTemplateId = '';
   let templateViewMode = 'list';
   let templateDraft = createEmptyTemplateDraft();
   let editingTemplateOriginal = '';
@@ -955,7 +964,7 @@
 
     const showExerciseEdit = Boolean(getEditingCurrentExercise());
 
-    [todayMainHero, exerciseForm, todayMainExercises, todayFinishPanel].forEach((element) => {
+    [todayMainHero, todayTemplatePanel, exerciseForm, todayMainExercises, todayFinishPanel].forEach((element) => {
       if (element) {
         element.hidden = showExerciseEdit;
       }
@@ -988,6 +997,8 @@
     if (todayEmptyState) {
       todayEmptyState.hidden = currentWorkout.exercises.length > 0;
     }
+
+    renderTodayTemplatePanel();
 
     if (exerciseList) {
       exerciseList.replaceChildren();
@@ -1087,6 +1098,105 @@
     `;
 
     return row;
+  }
+
+  function getAvailableWorkoutTemplates() {
+    return loadWorkoutTemplates().filter((template) => template && template.templateId);
+  }
+
+  function createTemplateStartExerciseRow(exercise) {
+    const row = document.createElement('div');
+    const sets = getSafeNumber(exercise.targetSets);
+    const reps = getSafeNumber(exercise.targetReps);
+    const weight = getSafeNumber(exercise.targetWeightKg);
+
+    row.className = 'template-start-exercise';
+    row.innerHTML = `
+      <span>${escapeHtml(exercise.name || 'Liike')}</span>
+      <strong>${sets} x ${reps} · ${formatWeight(weight)} kg</strong>
+    `;
+
+    return row;
+  }
+
+  function renderTodayTemplateSummary(template) {
+    const exercises = Array.isArray(template.exercises) ? template.exercises : [];
+    const duration = getSafeNumber(template.estimatedDurationMinutes, calculateEstimatedDurationMinutes(exercises));
+
+    if (todayTemplateSummaryTitle) {
+      todayTemplateSummaryTitle.textContent = template.name || 'Treenipohja';
+    }
+
+    if (todayTemplateSummaryMeta) {
+      todayTemplateSummaryMeta.textContent = `${getHistoryExerciseCountText(exercises.length)} · ${duration} min`;
+    }
+
+    if (todayTemplateSummaryList) {
+      todayTemplateSummaryList.replaceChildren();
+      exercises.slice(0, 3).forEach((exercise) => {
+        todayTemplateSummaryList.appendChild(createTemplateStartExerciseRow(exercise));
+      });
+
+      if (exercises.length > 3) {
+        const moreRow = document.createElement('p');
+        moreRow.className = 'template-start-more';
+        moreRow.textContent = `+ ${exercises.length - 3} muuta liikettä`;
+        todayTemplateSummaryList.appendChild(moreRow);
+      }
+    }
+  }
+
+  function renderTodayTemplatePanel() {
+    const templates = getAvailableWorkoutTemplates();
+
+    if (!selectedTodayTemplateId && currentWorkout.sourceTemplateId) {
+      const currentSourceTemplate = templates.find((template) => template.templateId === currentWorkout.sourceTemplateId);
+      selectedTodayTemplateId = currentSourceTemplate ? currentSourceTemplate.templateId : '';
+    }
+
+    const selectedTemplateExists = templates.some((template) => template.templateId === selectedTodayTemplateId);
+    if (!selectedTemplateExists) {
+      selectedTodayTemplateId = templates.length > 0 ? templates[0].templateId : '';
+    }
+
+    const selectedTemplate = templates.find((template) => template.templateId === selectedTodayTemplateId);
+
+    if (todayTemplateSelect) {
+      todayTemplateSelect.replaceChildren();
+
+      if (templates.length === 0) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'Ei tallennettuja pohjia';
+        todayTemplateSelect.appendChild(option);
+      } else {
+        templates.forEach((template) => {
+          const option = document.createElement('option');
+          option.value = template.templateId;
+          option.textContent = template.name || 'Treenipohja';
+          todayTemplateSelect.appendChild(option);
+        });
+      }
+
+      todayTemplateSelect.value = selectedTodayTemplateId;
+      todayTemplateSelect.disabled = templates.length === 0;
+    }
+
+    if (todayTemplateEmpty) {
+      todayTemplateEmpty.hidden = templates.length > 0;
+    }
+
+    if (todayTemplateSummary) {
+      todayTemplateSummary.hidden = !selectedTemplate;
+    }
+
+    if (startTemplateWorkoutButton) {
+      startTemplateWorkoutButton.disabled = !selectedTemplate;
+    }
+
+    if (selectedTemplate) {
+      renderTodayTemplateSummary(selectedTemplate);
+    }
   }
 
   function createTemplateExerciseRow(exercise, options = {}) {
@@ -1985,16 +2095,17 @@
     if (currentWorkout.exercises.length > 0) {
       const shouldReplace = window.confirm('Nykyinen treeni korvataan valitulla treenipohjalla. Jatketaanko?');
       if (!shouldReplace) {
-        setTemplateFeedback(templateDetailFeedback, 'Nykyistä treeniä ei korvattu.', 'warning');
+        setTemplateFeedback(todayTemplateFeedback, 'Nykyistä treeniä ei korvattu.', 'warning');
         return;
       }
     }
 
     currentWorkout = createWorkoutFromTemplate(template);
+    selectedTodayTemplateId = template.templateId;
     saveCurrentWorkout();
     renderTodayView();
-    setWorkoutFeedback('Treenipohja valittu päivän treeniksi.', 'success');
-    activateTab('tab-today');
+    setTemplateFeedback(todayTemplateFeedback, 'Treenipohja aloitettu päivän treeniksi.', 'success');
+    setWorkoutFeedback('Treenipohja aloitettu päivän treeniksi.', 'success');
   }
 
   function deleteSelectedTemplate() {
@@ -2094,6 +2205,10 @@
       renderHistoryView();
     }
 
+    if (tabId === 'tab-today') {
+      renderTodayView();
+    }
+
     if (tabId === 'tab-templates') {
       renderTemplatesView();
     }
@@ -2149,6 +2264,33 @@
 
   if (exerciseList) {
     exerciseList.addEventListener('click', handleExerciseListClick);
+  }
+
+  if (todayTemplateSelect) {
+    todayTemplateSelect.addEventListener('change', () => {
+      selectedTodayTemplateId = todayTemplateSelect.value;
+      setTemplateFeedback(todayTemplateFeedback, '', null);
+      renderTodayTemplatePanel();
+      applyIconMappings();
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  }
+
+  if (startTemplateWorkoutButton) {
+    startTemplateWorkoutButton.addEventListener('click', () => {
+      const selectedTemplate = getAvailableWorkoutTemplates()
+        .find((template) => template.templateId === selectedTodayTemplateId);
+
+      if (!selectedTemplate) {
+        setTemplateFeedback(todayTemplateFeedback, 'Valitse treenipohja ennen aloitusta.', 'warning');
+        return;
+      }
+
+      selectTemplateAsCurrentWorkout(selectedTemplate);
+    });
   }
 
   if (currentExerciseEditBackButton) {
@@ -2360,15 +2502,6 @@
         .filter((exercise) => exercise.id !== removeButton.dataset.editExerciseId)
         .map((exercise, index) => ({ ...exercise, order: index + 1 }));
       renderTemplateEditDraft();
-    });
-  }
-
-  if (selectTemplateButton) {
-    selectTemplateButton.addEventListener('click', () => {
-      const selectedTemplate = loadWorkoutTemplates().find((template) => template.templateId === selectedTemplateId);
-      if (selectedTemplate) {
-        selectTemplateAsCurrentWorkout(selectedTemplate);
-      }
     });
   }
 
